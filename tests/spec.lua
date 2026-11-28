@@ -57,6 +57,9 @@ Frame.__index = function(_, k)
 	return function() end
 end
 function Frame:SetScript(n, f) self.scripts[n] = f end
+function Frame:GetScript(n) return self.scripts[n] end
+function Frame:HasScript() return true end
+function Frame:GetName() return self._name end
 function Frame:HookScript(n, f)
 	local old = self.scripts[n]
 	self.scripts[n] = function(...) if old then old(...) end f(...) end
@@ -70,6 +73,11 @@ function Frame:Hide() local was = self.shown; self.shown = false; if was and sel
 function Frame:SetShown(v) if v then self:Show() else self:Hide() end end
 function Frame:IsShown() return self.shown end
 function Frame:GetParent() return self.parent end
+function Frame:GetChildren()
+	local r = {}
+	for _, f in ipairs(frames) do if f.parent == self then r[#r + 1] = f end end
+	return unpack(r)
+end
 function Frame:SetText(t) self.text = t end
 function Frame:GetText() return self.text end
 function Frame:GetFrameLevel() return 1 end
@@ -87,7 +95,7 @@ function NewFrame(parent)
 end
 function CreateFrame(_, name, parent)
 	local f = NewFrame(parent)
-	if name then _G[name] = f end
+	if name then _G[name] = f; f._name = name end
 	return f
 end
 UIParent = NewFrame()
@@ -220,6 +228,33 @@ Enum = { TooltipDataType = { Item = 0 } }
 ItemRefTooltip = NewFrame()
 RARESCANNER_BUTTON = NewFrame(UIParent) -- RareScanner's "rare found" alert
 TooltipDataProcessor = { AddTooltipPostCall = function(kind, f) if kind == Enum.TooltipDataType.Item then ITEM_POSTCALL = f end end }
+
+-- ForeverDungeonJournal (optional): its namespace, main window and boss list
+JOURNAL_LINKED = 0
+JOURNAL_SELECTED = nil
+ForeverDungeonJournal_NS = {
+	DB = {
+		["Hall of Thanes"] = { bosses = {
+			{ name = "Faldrim Anvilmar", npcID = 261306 },
+			{ name = "Ghostly Attendant" }, -- no NPC ID: search by name
+			{ name = "Trash Mobs", trash = true },
+			{ name = "Hidden One", npcID = 77 }, -- hidden by RPG mode
+		} },
+	},
+	GetSelectedDungeon = function() return "Hall of Thanes", 1 end,
+	RPGBossHidden = function(_, boss) return boss.name == "Hidden One" end,
+	TryLinkQuest = function() JOURNAL_LINKED = JOURNAL_LINKED + 1; return false end,
+}
+local journalFrame = CreateFrame("Frame", "ForeverDungeonJournalFrame", UIParent)
+journalFrame.bossContent = NewFrame(journalFrame)
+function NewBossButton(index, label)
+	local b = NewFrame(journalFrame.bossContent)
+	b.index = index
+	b.name = NewFrame(b); b.name.text = label
+	b:SetScript("OnClick", function(self) JOURNAL_SELECTED = self.index end)
+	return b
+end
+BOSS1 = NewBossButton(1, "Faldrim Anvilmar") -- exists before the addon hooks the list
 
 -- Load the addon files in .toc order with a shared namespace
 local ns = {}
@@ -502,6 +537,73 @@ check(#compare.lines == 0, "hint on a comparison tooltip")
 GameTooltip:SetOwner(UIParent); ITEM_POSTCALL(GameTooltip, { id = NewSecret() }); ITEM_POSTCALL(GameTooltip, nil)
 check(#GameTooltip.lines == 0, "hint with a secret or missing item")
 
+-- Dungeon Journal: Alt + click on a boss, a quest or an item
+check(ns.L.JOURNAL_ALT_CLICK ~= nil, "journal hint text")
+local boss1 = BOSS1
+SlashCmdList.WOWHEADFOREVERLINK("q 5")
+boss1.scripts.OnClick(boss1, "LeftButton")
+check(JOURNAL_SELECTED == 1 and lastURL() == B .. "quest=5", "plain click on a boss changed")
+JOURNAL_SELECTED = nil
+ALT = true; boss1.scripts.OnClick(boss1, "LeftButton"); ALT = false
+check(lastURL() == B .. "npc=261306#drops", "journal boss URL: " .. tostring(lastURL()))
+check(JOURNAL_SELECTED == nil, "Alt+click also selected the boss")
+-- Buttons made later are wrapped when the list is redrawn
+local boss2 = NewBossButton(2, "Ghostly Attendant\n|cffb8ab94Hall of Thanes|r")
+local boss3 = NewBossButton(3, "Trash Mobs")
+local boss4 = NewBossButton(4, "???")
+journalFrame.bossContent:SetHeight(300)
+ALT = true; boss2.scripts.OnClick(boss2, "LeftButton"); ALT = false
+check(lastURL() == B .. "search?q=Ghostly%20Attendant", "journal boss without NPC ID: " .. tostring(lastURL()))
+SlashCmdList.WOWHEADFOREVERLINK("q 5")
+ALT = true; boss3.scripts.OnClick(boss3, "LeftButton"); boss4.scripts.OnClick(boss4, "LeftButton"); ALT = false
+check(lastURL() == B .. "quest=5", "trash or RPG-hidden boss opened Wowhead")
+check(JOURNAL_SELECTED == 4, "Alt+click on trash or hidden boss did not reach the journal")
+ALT = true; SHIFT = true; boss1.scripts.OnClick(boss1, "LeftButton"); ALT = false; SHIFT = false
+check(lastURL() == B .. "quest=5", "Alt+Shift click on a boss opened Wowhead")
+journalFrame.bossContent:SetHeight(300) -- redrawn again: wrapped once, not twice
+JOURNAL_SELECTED = nil; boss1.scripts.OnClick(boss1, "LeftButton")
+check(JOURNAL_SELECTED == 1, "boss click lost after a second redraw")
+
+-- Quests: every quest row calls FDJ.TryLinkQuest first
+local fdj = ForeverDungeonJournal_NS
+check(fdj.TryLinkQuest(783, "A Threat Within") == false and JOURNAL_LINKED == 1, "plain quest click not passed to the journal")
+ALT = true; local handled = fdj.TryLinkQuest(500, "Into the Swamp"); ALT = false
+check(handled == true and JOURNAL_LINKED == 1, "Alt+click on a journal quest not handled")
+check(lastURL() == B .. "quest=500" and info():IsShown(), "journal quest URL or requirements: " .. tostring(lastURL()))
+MOUSE_BUTTON = "RightButton"; ALT = true; fdj.TryLinkQuest(600); ALT = false; MOUSE_BUTTON = "LeftButton"
+check(lastURL() == B .. "quest=500", "Alt+right click on a journal quest opened Wowhead")
+
+-- Items: the tooltip owner is a journal row; Alt + click opens its quest or its page
+local ROW_CLICKS = 0
+local row = NewFrame(journalFrame.bossContent)
+row.item = { 4278, "Lesser Bloodstone Ore" }
+row:SetScript("OnClick", function() ROW_CLICKS = ROW_CLICKS + 1 end)
+GameTooltip:SetOwner(row); ITEM_POSTCALL(GameTooltip, { id = 4278 })
+check(GameTooltip.lines[#GameTooltip.lines] == ns.L.ITEM_ALT_CLICK, "no quest hint on a journal quest item")
+ALT = true; row.scripts.OnClick(row, "LeftButton"); ALT = false
+check(lastURL() == B .. "quest=1180" and ROW_CLICKS == 0, "journal quest item: " .. tostring(lastURL()))
+row.item = { 9999, "Plain Sword" }
+GameTooltip:SetOwner(row); ITEM_POSTCALL(GameTooltip, { id = 9999 })
+check(GameTooltip.lines[#GameTooltip.lines] == ns.L.JOURNAL_ALT_CLICK, "no hint on a journal item")
+ALT = true; row.scripts.OnClick(row, "LeftButton"); ALT = false
+check(lastURL() == B .. "item=9999", "journal item URL: " .. tostring(lastURL()))
+row.scripts.OnClick(row, "LeftButton")
+check(ROW_CLICKS == 1, "plain click on a journal item not passed to the journal")
+-- The journal sets a new click script: wrapped again on the next tooltip
+row:SetScript("OnClick", function() ROW_CLICKS = ROW_CLICKS + 10 end)
+GameTooltip:SetOwner(row); ITEM_POSTCALL(GameTooltip, { id = 9999 })
+ALT = true; row.scripts.OnClick(row, "LeftButton"); ALT = false
+check(ROW_CLICKS == 1, "new journal script not wrapped")
+-- Set pieces keep their item in .id
+local cell = NewFrame(row); cell.id = 3333
+GameTooltip:SetOwner(cell); ITEM_POSTCALL(GameTooltip, { id = 3333 })
+ALT = true; cell.scripts.OnClick(cell, "LeftButton"); ALT = false
+check(lastURL() == B .. "item=3333", "journal set piece URL: " .. tostring(lastURL()))
+-- A button outside the journal is left alone
+local other = NewFrame(UIParent)
+GameTooltip:SetOwner(other); ITEM_POSTCALL(GameTooltip, { id = 9999 })
+check(other.scripts.OnClick == nil and #GameTooltip.lines == 0, "button outside the journal changed")
+
 -- RareScanner alert: Wowhead icon on it
 local rare = WowheadForeverLinkRareButton
 check(rare ~= nil and rare.parent == RARESCANNER_BUTTON, "no icon on RareScanner's alert")
@@ -522,6 +624,7 @@ check(lastURL() == B .. "quest=5", "alert without a rare opened Wowhead")
 SlashCmdList.WOWHEADFOREVERLINK("diag")
 s = WowheadForeverLinkDB.status
 check(s.itemClick and s.itemTooltip and s.itemIndex == "ready" and s.rareScanner, "diag items and rares")
+check(s.journal and s.journalQuests and s.journalBosses and s.journalItems, "diag journal")
 
 -- Any red error line in chat means a code path failed
 for _, l in ipairs(LOG) do

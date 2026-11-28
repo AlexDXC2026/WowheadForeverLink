@@ -842,23 +842,38 @@ local function ItemQuest(itemID)
 end
 
 -- Alt + click on an item: the page of its quest, or of the item itself.
-local function OpenItem(link)
-	local itemID = ItemIDFromLink(link)
-	if not itemID then return end
+local function OpenItemID(itemID, name)
 	local questID = ItemQuest(itemID)
 	if questID then
 		OpenQuest(questID, true)
 		return
 	end
-	local name = link:match("|h%[(.-)%]|h")
+	if not name and C_Item and C_Item.GetItemNameByID then
+		local ok, n = pcall(C_Item.GetItemNameByID, itemID)
+		if ok and type(n) == "string" and not IsSecret(n) then name = n end
+	end
 	ShowURL(BASE .. "item=" .. itemID, name or L.ITEM:format(itemID))
 end
+
+local function OpenItem(link)
+	local itemID = ItemIDFromLink(link)
+	if not itemID then return end
+	OpenItemID(itemID, link:match("|h%[(.-)%]|h"))
+end
+
+local DecorateJournalItem -- Dungeon Journal section below
 
 local function AppendItemTooltip(tooltip, itemID)
 	if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end -- not the comparison ones
 	if type(itemID) ~= "number" or IsSecret(itemID) then return end
-	if not ItemQuest(itemID) then return end
-	tooltip:AddLine(L.ITEM_ALT_CLICK, 0.22, 0.75, 0.93)
+	local journal = tooltip == GameTooltip and DecorateJournalItem(tooltip:GetOwner(), itemID)
+	if ItemQuest(itemID) then
+		tooltip:AddLine(L.ITEM_ALT_CLICK, 0.22, 0.75, 0.93)
+	elseif journal then
+		tooltip:AddLine(L.JOURNAL_ALT_CLICK, 0.22, 0.75, 0.93)
+	else
+		return
+	end
 	tooltip:Show()
 end
 
@@ -934,6 +949,148 @@ local function HookRareScanner()
 	b:SetScript("OnEnter", function(self) ShowTooltip(self, L.RARE_BUTTON) end)
 	b:SetScript("OnLeave", HideTooltip)
 	hooked.rareScanner = true
+end
+
+---------------------------------------------------------------------------
+-- Dungeon Journal (ForeverDungeonJournal, optional): Alt + click a boss, an
+-- item or a quest in its windows opens it on Wowhead. Without Alt the journal
+-- works as always. Its data: FDJ.DB[dungeon].bosses[i] (name, npcID),
+-- FDJ.GetSelectedDungeon() and FDJ.TryLinkQuest, which every quest row and
+-- chain step calls first on a click.
+---------------------------------------------------------------------------
+local JOURNAL_PREFIX = "ForeverDungeonJournal" -- every journal window is named like this
+local JOURNAL_RETRIES = 5
+
+local function Journal()
+	local fdj = _G.ForeverDungeonJournal_NS
+	if type(fdj) == "table" and type(fdj.DB) == "table" then return fdj end
+end
+
+local function IsAltClick(button)
+	if button ~= nil and button ~= "LeftButton" then return false end
+	return IsAltKeyDown() and not IsShiftKeyDown() and not IsControlKeyDown()
+end
+
+-- Whether a frame belongs to one of the journal's windows.
+local function InJournal(frame)
+	for _ = 1, 30 do
+		if type(frame) ~= "table" or not (frame.GetName and frame.GetParent) then return false end
+		if frame.IsForbidden and frame:IsForbidden() then return false end
+		local name = frame:GetName()
+		if not IsSecret(name) and type(name) == "string" and name:sub(1, #JOURNAL_PREFIX) == JOURNAL_PREFIX then
+			return true
+		end
+		frame = frame:GetParent()
+	end
+	return false
+end
+
+-- Alt + click goes to handler(button), which returns true when it opened something;
+-- any other click goes to the journal's own script. Wrapped again if the journal
+-- sets a new script.
+local function WrapClick(button, where, handler)
+	if button.wowheadForeverLinkClick and button:GetScript("OnClick") == button.wowheadForeverLinkClick then return end
+	local original = button:GetScript("OnClick")
+	local wrapper = function(self, mouse, ...)
+		if IsAltClick(mouse) then
+			local ok, opened = pcall(handler, self)
+			if not ok then
+				Diag("ERROR " .. where .. ": " .. tostring(opened))
+				Print("|cffff4040" .. L.ERROR_IN:format(where) .. "|r")
+			end
+			if opened then return end
+		end
+		if original then return original(self, mouse, ...) end
+	end
+	button.wowheadForeverLinkClick = wrapper
+	button:SetScript("OnClick", wrapper)
+end
+
+local function OpenJournalItem(button)
+	local item = button.item -- loot rows: { itemID, name, ... }; set pieces: button.id
+	local id = type(item) == "table" and tonumber(item[1]) or tonumber(button.id) or button.wowheadForeverLinkItem
+	if not id then return false end
+	OpenItemID(id)
+	return true
+end
+
+-- Called for every item tooltip: when its owner is a journal button, Alt + click on it opens the item.
+-- Returns true for journal buttons.
+DecorateJournalItem = function(owner, itemID)
+	if not Journal() then return false end
+	local ok, inJournal = pcall(InJournal, owner)
+	if not (ok and inJournal) or not (owner.HasScript and owner:HasScript("OnClick")) then return false end
+	owner.wowheadForeverLinkItem = itemID
+	WrapClick(owner, "journal item", OpenJournalItem)
+	hooked.journalItems = true
+	return true
+end
+
+local function BossLabel(button)
+	local text = button.name and button.name.GetText and button.name:GetText()
+	if IsSecret(text) or type(text) ~= "string" then return nil end
+	text = text:match("^[^\n]*"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+	text = strtrim(text)
+	if text ~= "" and text ~= "???" then return text end
+end
+
+local function OpenJournalBoss(button)
+	local fdj = Journal()
+	local dungeonName = fdj and fdj.GetSelectedDungeon and fdj.GetSelectedDungeon()
+	local dungeon = type(dungeonName) == "string" and fdj.DB[dungeonName]
+	local boss = type(dungeon) == "table" and type(dungeon.bosses) == "table" and dungeon.bosses[button.index]
+	if type(boss) ~= "table" or boss.trash then return false end
+	-- RPG mode hides bosses not met yet: keep them hidden.
+	if fdj.RPGBossHidden and fdj.RPGBossHidden(dungeonName, boss) then return false end
+	local name = BossLabel(button) or (type(boss.name) == "string" and boss.name or nil)
+	local id = tonumber(boss.npcID) or tonumber(boss.portraitNpcID)
+	if id then
+		OpenUnit({ kind = "npc", id = id, name = name })
+	elseif name then
+		ShowURL(SearchURL(name), name .. " · " .. L.SEARCH)
+	else
+		return false
+	end
+	return true
+end
+
+local function DecorateJournalBosses()
+	local content = _G.ForeverDungeonJournalFrame and _G.ForeverDungeonJournalFrame.bossContent
+	if not (content and content.GetChildren) then return end
+	for _, button in ipairs({ content:GetChildren() }) do
+		if type(button.index) == "number" and button.HasScript and button:HasScript("OnClick") then
+			WrapClick(button, "journal boss", OpenJournalBoss)
+		end
+	end
+end
+
+local function HookJournal(try)
+	local fdj = Journal()
+	if not fdj then return end
+	if not hooked.journalQuests and type(fdj.TryLinkQuest) == "function" then
+		local original = fdj.TryLinkQuest
+		fdj.TryLinkQuest = function(questID, ...)
+			local button = GetMouseButtonClicked and GetMouseButtonClicked()
+			if type(questID) == "number" and questID > 0 and IsAltClick(button) then
+				Safe("journal quest", OpenQuest, questID)
+				return true -- handled: the journal does nothing else with this click
+			end
+			return original(questID, ...)
+		end
+		hooked.journalQuests = true
+	end
+	-- The boss list is redrawn on every dungeon change and ends by setting its height.
+	local content = _G.ForeverDungeonJournalFrame and _G.ForeverDungeonJournalFrame.bossContent
+	if not hooked.journalBosses and content and content.SetHeight then
+		hooksecurefunc(content, "SetHeight", function() Safe("journal bosses", DecorateJournalBosses) end)
+		DecorateJournalBosses()
+		hooked.journalBosses = true
+	end
+	-- The journal builds its window at login too: try again a little later.
+	try = try or 1
+	if not hooked.journalBosses and try < JOURNAL_RETRIES and C_Timer and C_Timer.After then
+		C_Timer.After(2, function() Safe("journal", HookJournal, try + 1) end)
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -1017,6 +1174,10 @@ local function SlashCommand(text)
 			itemTooltip = hooked.itemTooltip or false,
 			itemIndex = indexState,
 			rareScanner = hooked.rareScanner or false,
+			journal = Journal() ~= nil,
+			journalQuests = hooked.journalQuests or false,
+			journalBosses = hooked.journalBosses or false,
+			journalItems = hooked.journalItems or false,
 			target = cachedTarget and cachedTarget.kind or "none",
 		}
 		for k, v in pairs(DB.status) do print("  " .. k .. " = " .. tostring(v)) end
@@ -1055,6 +1216,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
 		Safe("questie tooltip", HookQuestieTooltip)
 		Safe("quest items", HookQuestItems)
 		Safe("rarescanner", HookRareScanner)
+		Safe("journal", HookJournal)
 		Print(L.READY)
 		if DB.companionSeen ~= COMPANION_VERSION then
 			Print(L.COMPANION_UPDATED:format(COMPANION_VERSION))
