@@ -43,6 +43,7 @@ local L = {
 	ITEM = "Item %d",
 	ITEM_ALT_CLICK = "Alt + click: its quest on Wowhead",
 	RARE_BUTTON = "View on Wowhead",
+	JOURNAL_ALT_CLICK = "Alt + click: view on Wowhead",
 	HELP = {
 		"commands:",
 		"  /wh  — target's loot",
@@ -55,6 +56,7 @@ local L = {
 		"  Alt + click on a Questie map icon — that quest on Wowhead",
 		"  Alt + click on an item — its quest on Wowhead, or the item",
 		"  Wowhead icon on RareScanner's alert — that rare on Wowhead",
+		"  Alt + click on a boss, item or quest in Dungeon Journal — on Wowhead",
 	},
 }
 
@@ -100,6 +102,7 @@ local esES = {
 	ITEM = "Objeto %d",
 	ITEM_ALT_CLICK = "Alt + clic: su misión en Wowhead",
 	RARE_BUTTON = "Ver en Wowhead",
+	JOURNAL_ALT_CLICK = "Alt + clic: ver en Wowhead",
 	HELP = {
 		"comandos:",
 		"  /wh  — botín del objetivo",
@@ -112,6 +115,7 @@ local esES = {
 		"  Alt + clic en un icono de Questie del mapa — esa misión en Wowhead",
 		"  Alt + clic en un objeto — su misión en Wowhead, o el objeto",
 		"  Icono de Wowhead en el aviso de RareScanner — ese raro en Wowhead",
+		"  Alt + clic en un jefe, objeto o misión de Dungeon Journal — en Wowhead",
 	},
 }
 

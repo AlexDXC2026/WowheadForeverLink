@@ -30,9 +30,8 @@ The project has two parts:
 - **Button next to the target frame**: opens the NPC page on the **Loot** tab (trash, good and quest drops with drop rates). Shift + drag to move it.
 - **Quest log**: an icon on every quest and a **Wowhead** button in the quest details.
 - **Quest giver window**: an icon next to the close button, to check a quest before accepting it.
-- **Questie map icons**: **Alt + click** any quest icon on the world map or minimap to open it on Wowhead. For quests you have not taken, the window also says whether you can take it: level, previous quests (done or missing) and Questie's verdict. **Hovering** a "!" icon shows the same lines in its tooltip.
-- **Items**: **Alt + click** an item (bags, chat link, loot window) to open its quest on Wowhead: a quest you have not taken yet first, then one in your log. Items with no such quest open their own page. The tooltip of a quest item shows the hint. Finding the quest needs Questie, and works a few seconds after logging in.
-- **Rares (RareScanner)**: the "rare found" alert of RareScanner gets a Wowhead icon in its corner: NPC page on the loot tab, or the container's contents.
+- **Items**: **Alt + click** an item (bags, chat link, loot window) to open it on Wowhead. With Questie it opens the item's quest instead: one you have not taken yet first, then one in your log.
+- **Other addons**: Questie, RareScanner and Dungeon Journal add more Wowhead buttons. See [Works with other addons](#works-with-other-addons).
 - **Key bindings** (Options → Keybindings → AddOns): Wowhead for your target or for the unit under the mouse.
 - Links always point to the **Forever** section of Wowhead, in your **client language** (English, Spanish, German, French, Italian, Portuguese, Russian, Korean and Chinese).
 
@@ -47,6 +46,16 @@ The project has two parts:
 | `/wh app` | Download link of the companion app (.exe) |
 
 A WoW addon cannot open a browser or write to the clipboard. The addon shows the link pre-selected: press **Ctrl+C** and paste it in your browser, or let the companion app open it for you.
+
+## Works with other addons
+
+All of them are optional. Install one and Wowhead Forever Link uses it on its own, with nothing to set up; without it, everything else still works. `/wh diag` shows which ones it found.
+
+| Addon | What it adds | Without it |
+|---|---|---|
+| **Questie** | Quest names and the **"Can you take it?"** lines for quests you have not taken: required level, profession skill, previous quests (each marked done or missing) and Questie's verdict. **Alt + click** any quest icon on the world map or minimap to open it on Wowhead; **hovering** a "!" icon shows the same lines in its tooltip. **Alt + click** an item opens the quest it belongs to or starts (works a few seconds after login). The addon also adds the previous quests that Questie's database misses. | Quest windows show only the link. Alt + click on an item opens the item page. |
+| **RareScanner** | A Wowhead icon in the corner of its "rare found" alert: the NPC page on the loot tab, or the container's contents. | No icon (the target button and the portrait menu still work on the rare). |
+| **Dungeon Journal** (ForeverDungeonJournal) | **Alt + click** in the journal: a **boss** opens its NPC page on the loot tab, an **item** opens its quest or its own page (the item tooltip shows the hint), a **quest** opens with the "Can you take it?" lines (with Questie). A normal click does what it always did, and bosses hidden by the journal's RPG mode stay hidden. | Nothing changes in the journal. |
 
 ## Companion app (optional)
 
@@ -105,14 +114,23 @@ Abre **Wowhead (WoW Forever)** con el botín de cualquier PNJ o con cualquier mi
 - **Botón junto al marco del objetivo**: abre la ficha del PNJ en la pestaña **Botín** (normal, bueno y de misión, con porcentajes). Mayús + arrastrar para moverlo.
 - **Registro de misiones**: icono en cada misión y botón **Wowhead** en el detalle.
 - **Ventana del PNJ que da misiones**: icono junto a la X para revisar la misión antes de aceptarla.
-- **Iconos de Questie en el mapa**: **Alt + clic** en cualquier icono de misión del mapa o del minimapa la abre en Wowhead. Si aún no la tienes, la ventana te dice si puedes cogerla: nivel, misiones previas (hechas o pendientes) y el veredicto de Questie. **Al pasar el ratón** por un "!" lo ves en su tooltip.
-- **Objetos**: **Alt + clic** en un objeto (bolsas, enlace del chat, ventana de botín) abre su misión en Wowhead: primero una que aún no has cogido, si no una de tu registro. Si no tiene, abre la ficha del objeto. El tooltip de un objeto de misión lo indica. Encontrar la misión necesita Questie y funciona unos segundos después de entrar.
-- **Raros (RareScanner)**: el aviso de "raro encontrado" de RareScanner lleva un icono de Wowhead en la esquina: ficha del PNJ en la pestaña de botín, o el contenido del cofre.
+- **Objetos**: **Alt + clic** en un objeto (bolsas, enlace del chat, ventana de botín) lo abre en Wowhead. Con Questie abre en su lugar la misión del objeto: primero una que aún no has cogido, si no una de tu registro.
+- **Otros addons**: Questie, RareScanner y Dungeon Journal añaden más botones de Wowhead (tabla de abajo).
 - **Atajos de teclado** (Opciones → Atajos → Addons).
 - Comandos: `/wh`, `/wh m <id>`, `/wh <texto>`, `/wh ultima`, `/wh reset`, `/wh diag`, `/wh app` (enlace del .exe).
 - Los enlaces van siempre a la sección **Forever** de Wowhead, en el **idioma de tu cliente**.
 
 Un addon de WoW no puede abrir el navegador ni copiar al portapapeles: el addon muestra el enlace seleccionado, pulsas **Ctrl+C** y lo pegas en el navegador, o deja que el programa acompañante lo abra solo.
+
+**Funciona con otros addons**
+
+Todos son opcionales. Si tienes uno, Wowhead Forever Link lo usa solo, sin configurar nada; si no, todo lo demás funciona igual. `/wh diag` dice cuáles ha encontrado.
+
+| Addon | Qué añade | Sin él |
+|---|---|---|
+| **Questie** | Nombres de misión y las líneas **"¿Puedes cogerla?"** en las misiones que aún no tienes: nivel, profesión, misiones previas (hechas o pendientes) y el veredicto de Questie. **Alt + clic** en cualquier icono de misión del mapa o del minimapa la abre en Wowhead; **al pasar el ratón** por un "!" ves lo mismo en su tooltip. **Alt + clic** en un objeto abre la misión a la que pertenece o que empieza (funciona unos segundos después de entrar). El addon añade además las misiones previas que faltan en la base de datos de Questie. | Las ventanas de misión solo muestran el enlace. Alt + clic en un objeto abre la ficha del objeto. |
+| **RareScanner** | Un icono de Wowhead en la esquina de su aviso de "raro encontrado": la ficha del PNJ en la pestaña de botín, o el contenido del cofre. | Sin icono (el botón del objetivo y el menú del retrato siguen funcionando con el raro). |
+| **Dungeon Journal** (ForeverDungeonJournal) | **Alt + clic** en el diario: un **jefe** abre su ficha en la pestaña de botín, un **objeto** abre su misión o su ficha (el tooltip lo indica), una **misión** se abre con las líneas "¿Puedes cogerla?" (con Questie). El clic normal hace lo de siempre, y los jefes que oculta el modo RPG del diario siguen ocultos. | El diario no cambia. |
 
 **Programa acompañante (opcional, Windows)**: descarga [`WowheadForeverLink-Companion.exe`](https://github.com/AlexDXC2026/WowheadForeverLink/releases/latest/download/WowheadForeverLink-Companion.exe). Se queda junto al reloj y, cuando copias un enlace de Wowhead **desde WoW**, lo abre en una **ventana flotante** encima del juego (sin quitarle el foco; `Ctrl+Shift+W` la muestra u oculta) o en **Chrome**. Se elige con clic derecho en su icono.
 

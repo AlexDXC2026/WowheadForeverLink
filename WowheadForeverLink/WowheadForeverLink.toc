@@ -7,7 +7,7 @@
 ## Version: 1.3.3
 ## Category: Quests
 ## SavedVariables: WowheadForeverLinkDB
-## OptionalDeps: Questie, RareScanner
+## OptionalDeps: Questie, RareScanner, ForeverDungeonJournal
 ## IconTexture: Interface\AddOns\WowheadForeverLink\icon.png
 ## X-License: MIT
 ## X-Website: https://github.com/AlexDXC2026/WowheadForeverLink

@@ -6,6 +6,12 @@ The addon and the companion app share one version number.
 
 ## [Unreleased]
 
+### Added
+- Addon: works with **Dungeon Journal** (ForeverDungeonJournal). **Alt + click** a boss to open its NPC page on the loot tab, an item to open its quest (or the item page), or a quest to open it with the "Can you take it?" lines. Item tooltips in the journal show the hint. A normal click does what it always did, and bosses hidden by the journal's RPG mode stay hidden.
+
+### Changed
+- Docs: new "Works with other addons" section in the README and on CurseForge, with what Questie, RareScanner and Dungeon Journal add and what happens without them.
+
 ## [1.3.3] - 2026-11-25
 
 Wowhead Forever Link is a fan project and is still being improved. Please report bugs or wrong quest data in the GitHub issues.

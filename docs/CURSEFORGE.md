@@ -39,12 +39,18 @@ It is a Windows program, so CurseForge cannot host it: it is published on [GitHu
 - **Quest giver window**: check a quest on Wowhead before accepting it.
 - **Right-click a portrait** (target, focus or boss) → **View on Wowhead**.
 - **Button next to the target frame**: opens the NPC page on the **Loot** tab — trash, good and quest drops with their drop rates. *Shift + drag* to move it.
-- **Questie map icons**: **Alt + click** a quest icon on the map or minimap to open it on Wowhead, and see right away if you can take it: required level and previous quests, each marked done or missing. Just **hovering** a "!" shows it in the tooltip.
-- **Items**: **Alt + click** an item (bags, chat link, loot window) to open its quest on Wowhead: one you have not taken yet first, then one in your log. Other items open their own page. Needs Questie.
-- **Rares (RareScanner)**: RareScanner's "rare found" alert gets a Wowhead icon: NPC loot, or the container's contents.
+- **Items**: **Alt + click** an item (bags, chat link, loot window) to open it on Wowhead. With Questie, it opens the item's quest instead.
 - **Key bindings** (game key bindings, *Wowhead Forever Link* section): Wowhead for your target, or for whatever is under the mouse.
 - **Client language**: English, Español, Deutsch, Français, Italiano, Português, Русский, 한국어, 中文.
 - Works in combat and instances whenever the game allows reading the unit; otherwise it falls back to what it read when you targeted it.
+
+## Works with other addons
+
+All optional and automatic: install one and you get more Wowhead buttons, nothing to set up. Without them, everything above still works.
+
+- **Questie**: the **"Can you take it?"** lines on quests you have not taken (level, profession, previous quests done or missing, Questie's verdict), plus the previous quests Questie's database misses. **Alt + click** a quest icon on the map or minimap to open it on Wowhead; just **hovering** a "!" shows those lines. **Alt + click** an item opens the quest it belongs to or starts.
+- **RareScanner**: a Wowhead icon on its "rare found" alert: the NPC's loot, or the container's contents.
+- **Dungeon Journal** (ForeverDungeonJournal): **Alt + click** a **boss** (its loot on Wowhead), an **item** (its quest or its page) or a **quest** (with "Can you take it?") inside the journal. A normal click does what it always did.
 
 ## Commands
 
@@ -101,8 +107,14 @@ Es un programa de Windows, así que CurseForge no puede alojarlo: se publica en 
 - **Registro de misiones** y **ventana del PNJ**: icono para ver la misión en Wowhead.
 - **Clic derecho en un retrato** → **Ver en Wowhead**.
 - **Botón junto al marco del objetivo**: ficha del PNJ en la pestaña **Botín** (normal, bueno y de misión, con porcentajes). *Mayús + arrastrar* para moverlo.
-- **Iconos de Questie en el mapa**: **Alt + clic** abre la misión en Wowhead y te dice si puedes cogerla (nivel y misiones previas hechas o pendientes). Con solo **pasar el ratón** por un "!" lo ves en el tooltip.
-- **Objetos**: **Alt + clic** en un objeto (bolsas, enlace del chat, ventana de botín) abre su misión en Wowhead. Si no tiene, abre la ficha del objeto. Necesita Questie.
-- **Raros (RareScanner)**: el aviso de "raro encontrado" lleva un icono de Wowhead.
+- **Objetos**: **Alt + clic** en un objeto (bolsas, enlace del chat, ventana de botín) lo abre en Wowhead. Con Questie abre en su lugar la misión del objeto.
 - **Atajos de teclado** (atajos del juego, sección *Wowhead Forever Link*): Wowhead de tu objetivo o de lo que hay bajo el ratón.
 - Comandos: `/wh`, `/wh m <id>`, `/wh <texto>`, `/wh ultima`, `/wh reset`, `/wh app` (enlace del .exe).
+
+### Funciona con otros addons
+
+Todos opcionales y automáticos: si tienes uno, ganas más botones de Wowhead sin configurar nada. Sin ellos, todo lo anterior funciona igual.
+
+- **Questie**: las líneas **"¿Puedes cogerla?"** en las misiones que aún no tienes (nivel, profesión, misiones previas hechas o pendientes, veredicto de Questie), más las previas que faltan en la base de datos de Questie. **Alt + clic** en un icono de misión del mapa o del minimapa la abre en Wowhead; con solo **pasar el ratón** por un "!" ves esas líneas. **Alt + clic** en un objeto abre la misión a la que pertenece o que empieza.
+- **RareScanner**: un icono de Wowhead en su aviso de "raro encontrado": botín del PNJ o contenido del cofre.
+- **Dungeon Journal** (ForeverDungeonJournal): **Alt + clic** en un **jefe** (su botín en Wowhead), un **objeto** (su misión o su ficha) o una **misión** (con "¿Puedes cogerla?") dentro del diario. El clic normal hace lo de siempre.
