@@ -6,6 +6,10 @@ The addon and the companion app share one version number.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-28
+
+Wowhead Forever Link is a fan project and is still being improved. Please report bugs or wrong quest data in the GitHub issues.
+
 ### Added
 - Addon: works with **Dungeon Journal** (ForeverDungeonJournal). **Alt + click** a boss to open its NPC page on the loot tab, an item to open its quest (or the item page), or a quest to open it with the "Can you take it?" lines. Item tooltips in the journal show the hint. A normal click does what it always did, and bosses hidden by the journal's RPG mode stay hidden.
 
@@ -106,7 +110,8 @@ First public release.
 ### Added
 - Target frame button, quest log icons, quest details button, quest giver icon, slash commands and key bindings.
 
-[Unreleased]: https://github.com/AlexDXC2026/WowheadForeverLink/compare/v1.3.3...HEAD
+[Unreleased]: https://github.com/AlexDXC2026/WowheadForeverLink/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/AlexDXC2026/WowheadForeverLink/compare/v1.3.3...v1.4.0
 [1.3.3]: https://github.com/AlexDXC2026/WowheadForeverLink/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/AlexDXC2026/WowheadForeverLink/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/AlexDXC2026/WowheadForeverLink/compare/v1.3.0...v1.3.1
